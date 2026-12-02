@@ -12,6 +12,11 @@
 		761780ED2CA45674006654EE /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EC2CA45674006654EE /* AppDelegate.swift */; };
 		761780EF2CA45674006654EF /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 761780EE2CA45674006654EF /* SceneDelegate.swift */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		1911F908B27F4221890043B2 /* BricolageGrotesque-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 730164B0C0BF47B9A2059825 /* BricolageGrotesque-Medium.ttf */; };
+		9FAE2C48996F4F30B0A1D08D /* BricolageGrotesque-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = CA316DB4AFDD4E08BBC6A4C0 /* BricolageGrotesque-ExtraBold.ttf */; };
+		74D0AA87AFFE4E1A85A6378B /* BricolageGrotesque-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1DE193F6399648D59AB7F048 /* BricolageGrotesque-Regular.ttf */; };
+		8601ADBC63DB4DAF9B67960D /* BricolageGrotesque-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FB9D4CD893B54AD4A1DFB907 /* BricolageGrotesque-SemiBold.ttf */; };
+		8946A7D106FB42468B5612C6 /* BricolageGrotesque-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0570884FFCD64159BA5A86DE /* BricolageGrotesque-Bold.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -26,6 +31,11 @@
 		761780EE2CA45674006654EF /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SceneDelegate.swift; path = SongFinder/SceneDelegate.swift; sourceTree = "<group>"; };
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = SongFinder/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
+		730164B0C0BF47B9A2059825 /* BricolageGrotesque-Medium.ttf */ = {isa = PBXFileReference; name = "BricolageGrotesque-Medium.ttf"; path = "../src/assets/fonts/BricolageGrotesque-Medium.ttf"; sourceTree = "<group>"; lastKnownFileType = font; includeInIndex = 0; };
+		CA316DB4AFDD4E08BBC6A4C0 /* BricolageGrotesque-ExtraBold.ttf */ = {isa = PBXFileReference; name = "BricolageGrotesque-ExtraBold.ttf"; path = "../src/assets/fonts/BricolageGrotesque-ExtraBold.ttf"; sourceTree = "<group>"; lastKnownFileType = font; includeInIndex = 0; };
+		1DE193F6399648D59AB7F048 /* BricolageGrotesque-Regular.ttf */ = {isa = PBXFileReference; name = "BricolageGrotesque-Regular.ttf"; path = "../src/assets/fonts/BricolageGrotesque-Regular.ttf"; sourceTree = "<group>"; lastKnownFileType = font; includeInIndex = 0; };
+		FB9D4CD893B54AD4A1DFB907 /* BricolageGrotesque-SemiBold.ttf */ = {isa = PBXFileReference; name = "BricolageGrotesque-SemiBold.ttf"; path = "../src/assets/fonts/BricolageGrotesque-SemiBold.ttf"; sourceTree = "<group>"; lastKnownFileType = font; includeInIndex = 0; };
+		0570884FFCD64159BA5A86DE /* BricolageGrotesque-Bold.ttf */ = {isa = PBXFileReference; name = "BricolageGrotesque-Bold.ttf"; path = "../src/assets/fonts/BricolageGrotesque-Bold.ttf"; sourceTree = "<group>"; lastKnownFileType = font; includeInIndex = 0; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -77,6 +87,7 @@
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
 				BBD78D7AC51CEA395F1C20DB /* Pods */,
+				4AEAE2C034934C759FC76769 /* Resources */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -99,6 +110,19 @@
 			);
 			path = Pods;
 			sourceTree = "<group>";
+		};
+		4AEAE2C034934C759FC76769 /* Resources */ = {
+			isa = "PBXGroup";
+			children = (
+				730164B0C0BF47B9A2059825 /* BricolageGrotesque-Medium.ttf */,
+				CA316DB4AFDD4E08BBC6A4C0 /* BricolageGrotesque-ExtraBold.ttf */,
+				1DE193F6399648D59AB7F048 /* BricolageGrotesque-Regular.ttf */,
+				FB9D4CD893B54AD4A1DFB907 /* BricolageGrotesque-SemiBold.ttf */,
+				0570884FFCD64159BA5A86DE /* BricolageGrotesque-Bold.ttf */,
+			);
+			name = Resources;
+			sourceTree = "<group>";
+			path = "";
 		};
 /* End PBXGroup section */
 
@@ -162,6 +186,11 @@
 			files = (
 				81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
+				1911F908B27F4221890043B2 /* BricolageGrotesque-Medium.ttf in Resources */,
+				9FAE2C48996F4F30B0A1D08D /* BricolageGrotesque-ExtraBold.ttf in Resources */,
+				74D0AA87AFFE4E1A85A6378B /* BricolageGrotesque-Regular.ttf in Resources */,
+				8601ADBC63DB4DAF9B67960D /* BricolageGrotesque-SemiBold.ttf in Resources */,
+				8946A7D106FB42468B5612C6 /* BricolageGrotesque-Bold.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

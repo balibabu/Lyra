@@ -1,0 +1,25 @@
+{
+  "migIndex": 1,
+  "data": [
+    {
+      "path": "src/assets/fonts/BricolageGrotesque-Bold.ttf",
+      "sha1": "6fd6e0de8e0cc7c13f5ae861bfb4670a543b1ef5"
+    },
+    {
+      "path": "src/assets/fonts/BricolageGrotesque-ExtraBold.ttf",
+      "sha1": "fb1b19a7ecaa4b7bc2edbe6a764cd3ccc79a81f4"
+    },
+    {
+      "path": "src/assets/fonts/BricolageGrotesque-Medium.ttf",
+      "sha1": "8d1a2dad5fa56bb7786208f470d940cc0929b8c6"
+    },
+    {
+      "path": "src/assets/fonts/BricolageGrotesque-Regular.ttf",
+      "sha1": "a048f9d03def090900a644e46fea008af58b9ef7"
+    },
+    {
+      "path": "src/assets/fonts/BricolageGrotesque-SemiBold.ttf",
+      "sha1": "cc76d170ae74848a3bc65fb3afebe4db96649e53"
+    }
+  ]
+}

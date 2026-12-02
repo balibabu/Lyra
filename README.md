@@ -1,97 +1,68 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Lyra — find any song
 
-# Getting Started
+A React Native app that identifies a song from a short recording or an uploaded audio clip using Google Gemini, then lets you play the match right in the app through an embedded YouTube player.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## How it works
 
-## Step 1: Start Metro
+1. **Audio in** — hold the phone near the speaker (10 second recording with live waveform) or upload an audio file (up to 15 MB).
+2. **Gemini** — the clip is base64 encoded and sent to `generateContent` with a strict JSON schema: `ableToFind`, `confidence`, `heardLyrics`, `language`, `song { title, artist, album, year, genre }` and up to three `alternatives`. Models never return URLs; an LLM will happily invent a video ID.
+3. **Model fallback** — models are tried in order and the app only errors once every one of them has failed:
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+   ```
+   gemini-3.5-flash-lite → gemini-3.6-flash → gemini-3.8-flash → gemini-4-hydrogen
+   ```
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+   A model that errors (rate limit, invalid key, timeout, bad JSON…) or one that says it cannot identify the clip moves on to the next. The Finding screen shows which model and attempt is running.
+4. **Play it** — the app composes the YouTube search URL itself (`https://www.youtube.com/results?search_query=<title> <artist>`), fetches that results page and takes the first organic hit as the video to embed with the IFrame player (poster shows its thumbnail, title and channel). If a video blocks embedding, the player falls back to a "Watch on YouTube" button; if the search page can't be read (consent wall, offline, format change), you get a "Search on YouTube" button that opens the same URL instead. "All YouTube results" always opens the full search. Saved songs live on the home screen.
 
-```sh
-# Using npm
-npm start
+## API key
 
-# OR using Yarn
-yarn start
-```
+The key is read from a `.env` file in the project root and **inlined into the JS bundle at build time**. `.env` is git-ignored; only `.env.example` is committed.
 
-## Step 2: Build and run your app
+1. Open `.env` and paste your key after the `=`:
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+   ```
+   GEMINI_API_KEY=AIza...
+   ```
 
-### Android
+2. Restart Metro so the new value is picked up (`npm start -- --reset-cache` if it was already running), then build. A change to `.env` automatically invalidates Metro's transform cache, so a plain restart is enough.
 
-```sh
-# Using npm
-npm run android
+Because the key ships inside the app binary, anyone who unpacks the APK/IPA can read it. That is fine for a prototype; for a public release route requests through a tiny proxy that holds the key instead.
 
-# OR using Yarn
-yarn android
-```
-
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+## Getting started
 
 ```sh
-bundle install
+bun install                 # or npm install
+cd ios && bundle exec pod install && cd ..   # iOS only, first time
+bun run android             # or bun run ios
 ```
 
-Then, and every time you update your native dependencies, run:
+Permissions are already wired up: `RECORD_AUDIO` on Android (requested at runtime) and `NSMicrophoneUsageDescription` on iOS. The Bricolage Grotesque font is linked on both platforms.
+
+## Checks
 
 ```sh
-bundle exec pod install
+bun run lint   # eslint
+bun run test   # jest (model fallback, YouTube parsing, app render)
+bunx tsc --noEmit
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+## Project layout
 
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
-yarn ios
+```
+src/
+  audio.ts          recording (react-native-nitro-sound), file picking, base64, mime types
+  gemini.ts         prompt + JSON schema, model fallback chain, error mapping
+  youtube.ts        search URL composition, YouTube results-page parsing, IFrame player HTML
+  useYouTubeVideo.ts resolves the top YouTube hit for a song
+  storage.ts        saved songs and theme mode (AsyncStorage)
+  Lyra.tsx          view state machine: home → listen → think → result
+  screens/          HomeScreen, ListenScreen, ThinkScreen, ResultScreen
+  YoutubePlayer.tsx embedded player with poster / fallback states
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+## Notes and limits
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
-
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+- Gemini listens to the clip; it is not an audio fingerprinting service, so obscure recordings work best with a clear 8–10 s sample near a speaker.
+- Uploaded files are sent inline, which Google caps at 20 MB per request; the app enforces a 15 MB ceiling on the raw file.
+- Picking the video relies on the layout of YouTube's search page (`ytInitialData`). If YouTube changes it, the app degrades to the "Search on YouTube" button rather than breaking.

@@ -1,11 +1,12 @@
+const fs = require('fs');
+const crypto = require('crypto');
 const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
 
-/**
- * Metro configuration
- * https://reactnative.dev/docs/metro
- *
- * @type {import('@react-native/metro-config').MetroConfig}
- */
-const config = {};
+const envFile = fs.existsSync('.env') ? fs.readFileSync('.env', 'utf8') : '';
+const cacheVersion = crypto.createHash('md5').update(envFile).digest('hex');
+
+const config = {
+  cacheVersion,
+};
 
 module.exports = mergeConfig(getDefaultConfig(__dirname), config);
