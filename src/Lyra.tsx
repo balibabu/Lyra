@@ -356,7 +356,7 @@ export function Lyra() {
             theme={theme}
             mode={mode}
             saved={saved}
-            keySecure={apiKey.source !== 'none'}
+            keySource={apiKey.source}
             onModeChange={changeMode}
             onKeyPress={() => setKeySheet(true)}
             onOpenHistory={openHistory}
@@ -373,7 +373,7 @@ export function Lyra() {
             theme={theme}
             mode={mode}
             history={history}
-            keySecure={apiKey.source !== 'none'}
+            keySource={apiKey.source}
             onModeChange={changeMode}
             onKeyPress={() => setKeySheet(true)}
             onBack={goHome}
@@ -416,7 +416,7 @@ export function Lyra() {
             mode={mode}
             match={match}
             saved={saved}
-            keySecure={apiKey.source !== 'none'}
+            keySource={apiKey.source}
             onModeChange={changeMode}
             onKeyPress={() => setKeySheet(true)}
             onOpenHistory={openHistory}

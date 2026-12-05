@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 
+import type { KeySource } from '../apiKey';
 import { describeWhen } from '../history';
 import { Icon } from '../icons';
 import { SongArt } from '../SongArt';
@@ -27,7 +28,7 @@ type HistoryScreenProps = {
   theme: Theme;
   mode: ThemeMode;
   history: HistoryEntry[];
-  keySecure: boolean;
+  keySource: KeySource;
   onModeChange: (mode: ThemeMode) => void;
   onKeyPress: () => void;
   onBack: () => void;
@@ -40,7 +41,7 @@ export function HistoryScreen({
   theme,
   mode,
   history,
-  keySecure,
+  keySource,
   onModeChange,
   onKeyPress,
   onBack,
@@ -78,7 +79,7 @@ export function HistoryScreen({
             <Text style={styles.title}>Recently found</Text>
           </View>
           <HeaderActions theme={theme}>
-            <KeyButton secure={keySecure} onPress={onKeyPress} theme={theme} />
+            <KeyButton source={keySource} onPress={onKeyPress} theme={theme} />
             <ThemeSwitch mode={mode} onChange={onModeChange} theme={theme} />
           </HeaderActions>
         </Header>

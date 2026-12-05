@@ -1,4 +1,4 @@
-package com.songfinder
+package com.balibabu.lyra
 
 import android.app.Application
 import com.facebook.react.PackageList

@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 
+import type { KeySource } from '../apiKey';
 import { Disc } from '../Disc';
 import { Icon } from '../icons';
 import { SongArt } from '../SongArt';
@@ -26,7 +27,7 @@ type HomeScreenProps = {
   theme: Theme;
   mode: ThemeMode;
   saved: SongMatch[];
-  keySecure: boolean;
+  keySource: KeySource;
   onModeChange: (mode: ThemeMode) => void;
   onKeyPress: () => void;
   onOpenHistory: () => void;
@@ -39,7 +40,7 @@ export function HomeScreen({
   theme,
   mode,
   saved,
-  keySecure,
+  keySource,
   onModeChange,
   onKeyPress,
   onOpenHistory,
@@ -67,7 +68,7 @@ export function HomeScreen({
               onPress={onOpenHistory}
               theme={theme}
             />
-            <KeyButton secure={keySecure} onPress={onKeyPress} theme={theme} />
+            <KeyButton source={keySource} onPress={onKeyPress} theme={theme} />
             <ThemeSwitch mode={mode} onChange={onModeChange} theme={theme} />
           </HeaderActions>
         </Header>

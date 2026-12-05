@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 
+import type { KeySource } from '../apiKey';
 import { SongArt } from '../SongArt';
 import { useToast } from '../Toast';
 import { font, Theme } from '../theme';
@@ -32,7 +33,7 @@ type ResultScreenProps = {
   mode: ThemeMode;
   match: SongMatch;
   saved: SongMatch[];
-  keySecure: boolean;
+  keySource: KeySource;
   onModeChange: (mode: ThemeMode) => void;
   onKeyPress: () => void;
   onOpenHistory: () => void;
@@ -46,7 +47,7 @@ export function ResultScreen({
   mode,
   match,
   saved,
-  keySecure,
+  keySource,
   onModeChange,
   onKeyPress,
   onOpenHistory,
@@ -96,7 +97,7 @@ export function ResultScreen({
               onPress={onOpenHistory}
               theme={theme}
             />
-            <KeyButton secure={keySecure} onPress={onKeyPress} theme={theme} />
+            <KeyButton source={keySource} onPress={onKeyPress} theme={theme} />
             <ThemeSwitch mode={mode} onChange={onModeChange} theme={theme} />
           </HeaderActions>
         </Header>

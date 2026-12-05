@@ -43,20 +43,19 @@ const props = {
   onClose: jest.fn(),
 };
 
-test('key button announces whether a key is set', () => {
-  const secure = render(
-    <KeyButton secure theme={THEMES.light} onPress={() => {}} />,
-  );
-  expect(
-    secure.findByProps({ accessibilityLabel: 'API key, set' }),
-  ).toBeTruthy();
-
-  const open = render(
-    <KeyButton secure={false} theme={THEMES.light} onPress={() => {}} />,
-  );
-  expect(
-    open.findByProps({ accessibilityLabel: 'API key, not set' }),
-  ).toBeTruthy();
+test('key button shows fast for an own key, slow for the default, alert for none', () => {
+  const cases = [
+    ['custom', 'API key, your own, fast', 'zap'],
+    ['bundled', 'API key, default, slow', 'hourglass'],
+    ['none', 'API key, not set', 'shield-alert'],
+  ] as const;
+  for (const [source, label, icon] of cases) {
+    const root = render(
+      <KeyButton source={source} theme={THEMES.light} onPress={() => {}} />,
+    );
+    expect(root.findByProps({ accessibilityLabel: label })).toBeTruthy();
+    expect(root.findByProps({ name: icon })).toBeTruthy();
+  }
 });
 
 test('sheet stays hidden until opened', () => {

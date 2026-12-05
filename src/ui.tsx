@@ -14,6 +14,7 @@ import {
 
 import { Icon, IconName } from './icons';
 import { font, Theme } from './theme';
+import type { KeySource } from './apiKey';
 import type { ThemeMode } from './types';
 
 type ButtonProps = {
@@ -197,15 +198,25 @@ export function IconButton({
 }
 
 type KeyButtonProps = {
-  secure: boolean;
+  source: KeySource;
   onPress: () => void;
   theme: Theme;
 };
 
-export function KeyButton({ secure, onPress, theme }: KeyButtonProps) {
+const KEY_BADGE: Record<
+  KeySource,
+  { icon: IconName; label: string; tone: 'ok' | 'warn' }
+> = {
+  custom: { icon: 'zap', label: 'API key, your own, fast', tone: 'ok' },
+  bundled: { icon: 'hourglass', label: 'API key, default, slow', tone: 'warn' },
+  none: { icon: 'shield-alert', label: 'API key, not set', tone: 'warn' },
+};
+
+export function KeyButton({ source, onPress, theme }: KeyButtonProps) {
   const styles = useMemo(() => makeStyles(theme), [theme]);
   const scale = useRef(new Animated.Value(1)).current;
   const initial = useRef(true);
+  const state = KEY_BADGE[source];
 
   useEffect(() => {
     if (initial.current) {
@@ -219,21 +230,21 @@ export function KeyButton({ secure, onPress, theme }: KeyButtonProps) {
       tension: 140,
       useNativeDriver: true,
     }).start();
-  }, [secure, scale]);
+  }, [source, scale]);
 
   const badge = useMemo(
     () => ({
-      backgroundColor: secure ? theme.ok : theme.warn,
+      backgroundColor: state.tone === 'ok' ? theme.ok : theme.warn,
       borderColor: theme.bg,
       transform: [{ scale }],
     }),
-    [secure, theme.ok, theme.warn, theme.bg, scale],
+    [state.tone, theme.ok, theme.warn, theme.bg, scale],
   );
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={secure ? 'API key, set' : 'API key, not set'}
+      accessibilityLabel={state.label}
       accessibilityHint="Lets you set your own Gemini API key"
       onPress={onPress}
       style={({ pressed }) => [styles.segmentButton, pressed && styles.pressed]}
@@ -241,7 +252,7 @@ export function KeyButton({ secure, onPress, theme }: KeyButtonProps) {
       <Icon name="key" size={18} color={theme.text} />
       <Animated.View style={[styles.badge, badge]}>
         <Icon
-          name={secure ? 'shield-check' : 'shield-alert'}
+          name={state.icon}
           size={12}
           strokeWidth={2.5}
           color={theme.accentInk}

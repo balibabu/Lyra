@@ -59,7 +59,7 @@ const entry = (title: string, at: number): HistoryEntry => ({
 const props = {
   theme: THEMES.light,
   mode: 'auto' as const,
-  keySecure: true,
+  keySource: 'custom' as const,
   onModeChange: jest.fn(),
   onKeyPress: jest.fn(),
   onBack: jest.fn(),
