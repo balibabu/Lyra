@@ -14,13 +14,22 @@ import { SongArt } from '../SongArt';
 import { font, Theme } from '../theme';
 import { ThemeMode, SongMatch } from '../types';
 import { matchKey } from '../storage';
-import { Header, ThemeSwitch } from '../ui';
+import {
+  Header,
+  HeaderActions,
+  IconButton,
+  KeyButton,
+  ThemeSwitch,
+} from '../ui';
 
 type HomeScreenProps = {
   theme: Theme;
   mode: ThemeMode;
   saved: SongMatch[];
+  keySecure: boolean;
   onModeChange: (mode: ThemeMode) => void;
+  onKeyPress: () => void;
+  onOpenHistory: () => void;
   onRecord: () => void;
   onUpload: () => void;
   onOpenSaved: (match: SongMatch) => void;
@@ -30,7 +39,10 @@ export function HomeScreen({
   theme,
   mode,
   saved,
+  keySecure,
   onModeChange,
+  onKeyPress,
+  onOpenHistory,
   onRecord,
   onUpload,
   onOpenSaved,
@@ -47,7 +59,17 @@ export function HomeScreen({
       <View style={styles.page}>
         <Header theme={theme}>
           <Text style={styles.logo}>Lyra</Text>
-          <ThemeSwitch mode={mode} onChange={onModeChange} theme={theme} />
+          <HeaderActions theme={theme}>
+            <IconButton
+              icon="history"
+              label="Recently found"
+              hint="Shows the songs you have identified"
+              onPress={onOpenHistory}
+              theme={theme}
+            />
+            <KeyButton secure={keySecure} onPress={onKeyPress} theme={theme} />
+            <ThemeSwitch mode={mode} onChange={onModeChange} theme={theme} />
+          </HeaderActions>
         </Header>
         <Text style={styles.h1}>What’s that song?</Text>
         <Text style={styles.p}>

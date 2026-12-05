@@ -49,3 +49,8 @@ export type IdentifyFailure =
   | { kind: 'error'; failures: ModelFailure[] };
 
 export type ThemeMode = 'auto' | 'light' | 'dark';
+
+export type HistoryEntry = {
+  match: SongMatch;
+  at: number;
+};

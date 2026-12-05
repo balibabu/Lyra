@@ -23,6 +23,7 @@ type ButtonProps = {
   variant?: 'default' | 'primary' | 'plain';
   icon?: IconName;
   iconFilled?: boolean;
+  disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -33,6 +34,7 @@ export function Button({
   variant = 'default',
   icon,
   iconFilled,
+  disabled = false,
   style,
 }: ButtonProps) {
   const styles = useMemo(() => makeStyles(theme), [theme]);
@@ -42,12 +44,13 @@ export function Button({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={title}
-      onPress={onPress}
+      accessibilityState={disabled ? { disabled: true } : undefined}
+      onPress={disabled ? undefined : onPress}
       style={({ pressed }) => [
         styles.button,
         isPlain && styles.plain,
         isPrimary && styles.primary,
-        pressed && styles.pressed,
+        (pressed || disabled) && styles.pressed,
         style,
       ]}
     >
@@ -136,10 +139,7 @@ export function ThemeSwitch({ mode, onChange, theme }: ThemeSwitchProps) {
       accessibilityLabel={`Theme: ${current.label}`}
       accessibilityHint="Switches to the next theme"
       onPress={press}
-      style={({ pressed }) => [
-        styles.segmentButton,
-        pressed && styles.pressed,
-      ]}
+      style={({ pressed }) => [styles.segmentButton, pressed && styles.pressed]}
     >
       <Animated.View style={rotating}>
         <Icon name={current.icon} size={18} color={theme.text} />
@@ -154,6 +154,101 @@ export function Header(
   const { theme, ...rest } = props;
   const styles = useMemo(() => makeStyles(theme), [theme]);
   return <View {...rest} style={[styles.header, rest.style]} />;
+}
+
+export function HeaderActions({
+  theme,
+  children,
+}: {
+  theme: Theme;
+  children: React.ReactNode;
+}) {
+  const styles = useMemo(() => makeStyles(theme), [theme]);
+  return <View style={styles.actions}>{children}</View>;
+}
+
+type IconButtonProps = {
+  icon: IconName;
+  label: string;
+  hint?: string;
+  onPress: () => void;
+  theme: Theme;
+};
+
+export function IconButton({
+  icon,
+  label,
+  hint,
+  onPress,
+  theme,
+}: IconButtonProps) {
+  const styles = useMemo(() => makeStyles(theme), [theme]);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={hint}
+      onPress={onPress}
+      style={({ pressed }) => [styles.segmentButton, pressed && styles.pressed]}
+    >
+      <Icon name={icon} size={18} color={theme.text} />
+    </Pressable>
+  );
+}
+
+type KeyButtonProps = {
+  secure: boolean;
+  onPress: () => void;
+  theme: Theme;
+};
+
+export function KeyButton({ secure, onPress, theme }: KeyButtonProps) {
+  const styles = useMemo(() => makeStyles(theme), [theme]);
+  const scale = useRef(new Animated.Value(1)).current;
+  const initial = useRef(true);
+
+  useEffect(() => {
+    if (initial.current) {
+      initial.current = false;
+      return;
+    }
+    scale.setValue(0.3);
+    Animated.spring(scale, {
+      toValue: 1,
+      friction: 5,
+      tension: 140,
+      useNativeDriver: true,
+    }).start();
+  }, [secure, scale]);
+
+  const badge = useMemo(
+    () => ({
+      backgroundColor: secure ? theme.ok : theme.warn,
+      borderColor: theme.bg,
+      transform: [{ scale }],
+    }),
+    [secure, theme.ok, theme.warn, theme.bg, scale],
+  );
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={secure ? 'API key, set' : 'API key, not set'}
+      accessibilityHint="Lets you set your own Gemini API key"
+      onPress={onPress}
+      style={({ pressed }) => [styles.segmentButton, pressed && styles.pressed]}
+    >
+      <Icon name="key" size={18} color={theme.text} />
+      <Animated.View style={[styles.badge, badge]}>
+        <Icon
+          name={secure ? 'shield-check' : 'shield-alert'}
+          size={12}
+          strokeWidth={2.5}
+          color={theme.accentInk}
+        />
+      </Animated.View>
+    </Pressable>
+  );
 }
 
 export function Spinner({ theme, size = 20 }: { theme: Theme; size?: number }) {
@@ -278,6 +373,18 @@ const makeStyles = (theme: Theme) =>
       borderWidth: 1,
       borderColor: theme.line,
     },
+    badge: {
+      position: 'absolute',
+      right: -4,
+      bottom: -4,
+      width: 18,
+      height: 18,
+      borderRadius: 9,
+      borderWidth: 2,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    actions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     header: {
       width: '100%',
       flexDirection: 'row',

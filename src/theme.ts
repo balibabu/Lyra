@@ -9,6 +9,8 @@ export type Theme = {
   line: string;
   accent: string;
   accentInk: string;
+  ok: string;
+  warn: string;
   shadow: string;
 };
 
@@ -31,6 +33,8 @@ const LIGHT: Theme = {
   line: '#d3d9e4',
   accent: '#3d3bf3',
   accentInk: '#ffffff',
+  ok: '#16a34a',
+  warn: '#d97706',
   shadow: '#0a0e1e',
 };
 
@@ -43,6 +47,8 @@ const DARK: Theme = {
   line: '#262e42',
   accent: '#8a93ff',
   accentInk: '#0b0e17',
+  ok: '#22c55e',
+  warn: '#f59e0b',
   shadow: '#000000',
 };
 

@@ -16,7 +16,19 @@ export type IconName =
   | 'external'
   | 'alert'
   | 'retry'
-  | 'search';
+  | 'search'
+  | 'key'
+  | 'shield-check'
+  | 'shield-alert'
+  | 'eye'
+  | 'eye-off'
+  | 'x'
+  | 'history'
+  | 'back'
+  | 'trash';
+
+const SHIELD =
+  'M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z';
 
 type Brush = {
   fill: string;
@@ -30,6 +42,7 @@ type IconProps = {
   name: IconName;
   color: string;
   size?: number;
+  strokeWidth?: number;
   filled?: boolean;
   style?: StyleProp<ViewStyle>;
 };
@@ -133,6 +146,65 @@ const render = (name: IconName, brush: Brush) => {
           <Path d="m20 20-3.5-3.5" {...brush} />
         </>
       );
+    case 'key':
+      return (
+        <>
+          <Path
+            d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"
+            {...brush}
+          />
+          <Circle cx={16.5} cy={7.5} r={1} fill={brush.stroke} />
+        </>
+      );
+    case 'shield-check':
+      return (
+        <>
+          <Path d={SHIELD} {...brush} />
+          <Path d="m9 12 2 2 4-4" {...brush} />
+        </>
+      );
+    case 'shield-alert':
+      return (
+        <>
+          <Path d={SHIELD} {...brush} />
+          <Path d="M12 8v4M12 16h.01" {...brush} />
+        </>
+      );
+    case 'eye':
+      return (
+        <>
+          <Path
+            d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"
+            {...brush}
+          />
+          <Circle cx={12} cy={12} r={3} {...brush} />
+        </>
+      );
+    case 'eye-off':
+      return (
+        <Path
+          d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49M14.084 14.158a3 3 0 0 1-4.242-4.242M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143M2 2l20 20"
+          {...brush}
+        />
+      );
+    case 'x':
+      return <Path d="M18 6 6 18M6 6l12 12" {...brush} />;
+    case 'history':
+      return (
+        <Path
+          d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M12 7v5l4 2"
+          {...brush}
+        />
+      );
+    case 'back':
+      return <Path d="m15 18-6-6 6-6" {...brush} />;
+    case 'trash':
+      return (
+        <Path
+          d="M10 11v6M14 11v6M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+          {...brush}
+        />
+      );
     default:
       return null;
   }
@@ -144,13 +216,14 @@ export function Icon({
   name,
   color,
   size = 20,
+  strokeWidth = 2,
   filled = false,
   style,
 }: IconProps) {
   const brush: Brush = {
     fill: filled ? color : 'none',
     stroke: color,
-    strokeWidth: 2,
+    strokeWidth,
     strokeLinecap: 'round',
     strokeLinejoin: 'round',
   };

@@ -14,6 +14,7 @@ type ThinkScreenProps = {
   progress: IdentifyProgress | null;
   failure: IdentifyFailure | null;
   onRetry: () => void;
+  onAddKey: () => void;
   onBack: () => void;
 };
 
@@ -86,6 +87,7 @@ export function ThinkScreen({
   progress,
   failure,
   onRetry,
+  onAddKey,
   onBack,
 }: ThinkScreenProps) {
   const styles = useMemo(() => makeStyles(theme), [theme]);
@@ -152,10 +154,13 @@ export function ThinkScreen({
         {failure?.kind === 'missing-key' && (
           <Panel
             theme={theme}
-            icon="alert"
+            icon="key"
             title="No API key"
-            text="Add your Gemini key to the .env file next to GEMINI_API_KEY, then restart Metro and rebuild the app."
-            actions={[back]}
+            text="Add your Gemini API key to identify songs. It stays on this device."
+            actions={[
+              { title: 'Add API key', primary: true, onPress: onAddKey },
+              back,
+            ]}
           />
         )}
         {failure?.kind === 'read' && (

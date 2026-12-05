@@ -15,7 +15,15 @@ import { font, Theme } from '../theme';
 import { matchKey } from '../storage';
 import type { SongLink, SongMatch, ThemeMode } from '../types';
 import { useYouTubeVideo } from '../useYouTubeVideo';
-import { Button, Chip, Header, ThemeSwitch } from '../ui';
+import {
+  Button,
+  Chip,
+  Header,
+  HeaderActions,
+  IconButton,
+  KeyButton,
+  ThemeSwitch,
+} from '../ui';
 import { YoutubePlayer } from '../YoutubePlayer';
 import { searchQuery, searchUrl } from '../youtube';
 
@@ -24,7 +32,10 @@ type ResultScreenProps = {
   mode: ThemeMode;
   match: SongMatch;
   saved: SongMatch[];
+  keySecure: boolean;
   onModeChange: (mode: ThemeMode) => void;
+  onKeyPress: () => void;
+  onOpenHistory: () => void;
   onToggleSave: (match: SongMatch) => void;
   onPickAlternative: (alternative: SongLink) => void;
   onAgain: () => void;
@@ -35,7 +46,10 @@ export function ResultScreen({
   mode,
   match,
   saved,
+  keySecure,
   onModeChange,
+  onKeyPress,
+  onOpenHistory,
   onToggleSave,
   onPickAlternative,
   onAgain,
@@ -74,7 +88,17 @@ export function ResultScreen({
       <View style={styles.page}>
         <Header theme={theme}>
           <Text style={styles.logo}>Lyra</Text>
-          <ThemeSwitch mode={mode} onChange={onModeChange} theme={theme} />
+          <HeaderActions theme={theme}>
+            <IconButton
+              icon="history"
+              label="Recently found"
+              hint="Shows the songs you have identified"
+              onPress={onOpenHistory}
+              theme={theme}
+            />
+            <KeyButton secure={keySecure} onPress={onKeyPress} theme={theme} />
+            <ThemeSwitch mode={mode} onChange={onModeChange} theme={theme} />
+          </HeaderActions>
         </Header>
         <SongArt
           song={match.song}

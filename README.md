@@ -13,21 +13,26 @@ A React Native app that identifies a song from a short recording or an uploaded 
    ```
 
    A model that errors (rate limit, invalid key, timeout, bad JSON…) or one that says it cannot identify the clip moves on to the next. The Finding screen shows which model and attempt is running.
-4. **Play it** — the app composes the YouTube search URL itself (`https://www.youtube.com/results?search_query=<title> <artist>`), fetches that results page and takes the first organic hit as the video to embed with the IFrame player (poster shows its thumbnail, title and channel). If a video blocks embedding, the player falls back to a "Watch on YouTube" button; if the search page can't be read (consent wall, offline, format change), you get a "Search on YouTube" button that opens the same URL instead. "All YouTube results" always opens the full search. Saved songs live on the home screen.
+4. **Play it** — the app composes the YouTube search URL itself (`https://www.youtube.com/results?search_query=<title> <artist>`), fetches that results page and takes the first organic hit as the video to embed with the IFrame player (poster shows its thumbnail, title and channel). If a video blocks embedding, the player falls back to a "Watch on YouTube" button; if the search page can't be read (consent wall, offline, format change), you get a "Search on YouTube" button that opens the same URL instead. "All YouTube results" always opens the full search. Saved songs live on the home screen; every identified song is also kept in **Recently found** (clock icon, top right), newest first with a relative time, up to 50 songs on the device. Tap a song to reopen its result, "Clear" to wipe the list.
 
 ## API key
 
-The key is read from a `.env` file in the project root and **inlined into the JS bundle at build time**. `.env` is git-ignored; only `.env.example` is committed.
+The app uses the first key it finds:
 
-1. Open `.env` and paste your key after the `=`:
+1. **Your own key**, set in the app: tap the key icon at the top right. It is stored on the device (AsyncStorage) and can be changed or removed at any time; the badge on the icon shows whether a key is active (green shield) or missing (amber shield).
+2. **The bundled key**, read from a `.env` file in the project root and **inlined into the JS bundle at build time**. `.env` is git-ignored; only `.env.example` is committed. To set it:
 
-   ```
-   GEMINI_API_KEY=AIza...
-   ```
+   1. Open `.env` and paste your key after the `=`:
 
-2. Restart Metro so the new value is picked up (`npm start -- --reset-cache` if it was already running), then build. A change to `.env` automatically invalidates Metro's transform cache, so a plain restart is enough.
+      ```
+      GEMINI_API_KEY=AIza...
+      ```
 
-Because the key ships inside the app binary, anyone who unpacks the APK/IPA can read it. That is fine for a prototype; for a public release route requests through a tiny proxy that holds the key instead.
+   2. Restart Metro so the new value is picked up (`npm start -- --reset-cache` if it was already running), then build. A change to `.env` automatically invalidates Metro's transform cache, so a plain restart is enough.
+
+Without either key, a search stops at "No API key" with a button that opens the key sheet; saving a key resumes the search.
+
+A key set in the app is stored app-private but not encrypted. Because the bundled key ships inside the app binary, anyone who unpacks the APK/IPA can read it. That is fine for a prototype; for a public release route requests through a tiny proxy that holds the key instead.
 
 ## Getting started
 
@@ -43,7 +48,7 @@ Permissions are already wired up: `RECORD_AUDIO` on Android (requested at runtim
 
 ```sh
 bun run lint   # eslint
-bun run test   # jest (model fallback, YouTube parsing, app render)
+bun run test   # jest (model fallback, YouTube parsing, API key handling, history, app render)
 bunx tsc --noEmit
 ```
 
@@ -55,9 +60,12 @@ src/
   gemini.ts         prompt + JSON schema, model fallback chain, error mapping
   youtube.ts        search URL composition, YouTube results-page parsing, IFrame player HTML
   useYouTubeVideo.ts resolves the top YouTube hit for a song
-  storage.ts        saved songs and theme mode (AsyncStorage)
-  Lyra.tsx          view state machine: home → listen → think → result
-  screens/          HomeScreen, ListenScreen, ThinkScreen, ResultScreen
+  storage.ts        saved songs, history, theme mode and the user's API key (AsyncStorage)
+  history.ts        recently-found list (dedupe, move to top, cap) and relative time labels
+  apiKey.ts         key precedence (own key → bundled key → none), masking, sanity check
+  KeySheet.tsx      bottom sheet for setting / removing the API key
+  Lyra.tsx          view state machine: home → listen → think → result, plus history
+  screens/          HomeScreen, ListenScreen, ThinkScreen, ResultScreen, HistoryScreen
   YoutubePlayer.tsx embedded player with poster / fallback states
 ```
 

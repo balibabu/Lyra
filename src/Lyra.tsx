@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { normalizeApiKey, resolveApiKey } from './apiKey';
 import {
   displaySize,
   loadAudioInput,
@@ -22,14 +23,22 @@ import {
   requestMicPermission,
 } from './audio';
 import { AllModelsFailedError, identifySong, MODELS } from './gemini';
+import { rememberFound, replaceFound } from './history';
 import { HomeScreen } from './screens/HomeScreen';
+import { HistoryScreen } from './screens/HistoryScreen';
+import { KeySheet } from './KeySheet';
 import { ListenScreen } from './screens/ListenScreen';
 import { ResultScreen } from './screens/ResultScreen';
 import { ThinkScreen } from './screens/ThinkScreen';
 import {
+  clearApiKey,
+  loadApiKey,
+  loadHistory,
   loadSaved,
   loadThemeMode,
   matchKey,
+  storeApiKey,
+  storeHistory,
   storeSaved,
   storeThemeMode,
 } from './storage';
@@ -37,6 +46,7 @@ import { ToastViewport, useToast } from './Toast';
 import { THEMES, Theme } from './theme';
 import type {
   AudioInput,
+  HistoryEntry,
   IdentifyFailure,
   IdentifyProgress,
   SongLink,
@@ -44,7 +54,7 @@ import type {
   ThemeMode,
 } from './types';
 
-type ViewName = 'home' | 'listen' | 'think' | 'result';
+type ViewName = 'home' | 'listen' | 'think' | 'result' | 'history';
 
 type Pending = {
   loader: () => Promise<AudioInput>;
@@ -67,6 +77,8 @@ const promoteAlternative = (
 const errorMessage = (error: unknown) =>
   error instanceof Error ? error.message : 'Something went wrong';
 
+const BUNDLED_KEY = process.env.GEMINI_API_KEY ?? '';
+
 export function Lyra() {
   const toast = useToast();
   const systemScheme = useColorScheme();
@@ -79,6 +91,10 @@ export function Lyra() {
   const [failure, setFailure] = useState<IdentifyFailure | null>(null);
   const [match, setMatch] = useState<SongMatch | null>(null);
   const [saved, setSaved] = useState<SongMatch[]>([]);
+  const [customKey, setCustomKey] = useState('');
+  const [keySheet, setKeySheet] = useState(false);
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const historyRef = useRef<HistoryEntry[]>([]);
   const runToken = useRef(0);
 
   useEffect(() => {
@@ -88,7 +104,27 @@ export function Lyra() {
     loadSaved()
       .then(setSaved)
       .catch(() => {});
+    loadApiKey()
+      .then(setCustomKey)
+      .catch(() => {});
+    loadHistory()
+      .then(list => {
+        historyRef.current = list;
+        setHistory(list);
+      })
+      .catch(() => {});
   }, []);
+
+  const commitHistory = useCallback(
+    (next: HistoryEntry[]) => {
+      historyRef.current = next;
+      setHistory(next);
+      storeHistory(next).catch(() =>
+        toast('Could not save history on this device.'),
+      );
+    },
+    [toast],
+  );
 
   const theme =
     THEMES[
@@ -97,6 +133,10 @@ export function Lyra() {
   const styles = useMemo(
     () => makeStyles(theme, insets.top),
     [theme, insets.top],
+  );
+  const apiKey = useMemo(
+    () => resolveApiKey(customKey, BUNDLED_KEY),
+    [customKey],
   );
 
   const changeMode = (next: ThemeMode) => {
@@ -113,6 +153,10 @@ export function Lyra() {
     const subscription = BackHandler.addEventListener(
       'hardwareBackPress',
       () => {
+        if (keySheet) {
+          setKeySheet(false);
+          return true;
+        }
         if (view === 'home') {
           return false;
         }
@@ -121,69 +165,72 @@ export function Lyra() {
       },
     );
     return () => subscription.remove();
-  }, [goHome, view]);
+  }, [goHome, keySheet, view]);
 
-  const run = useCallback(async (job: Pending) => {
-    const token = runToken.current + 1;
-    runToken.current = token;
-    setPending(job);
-    setSource(job.label);
-    setProgress({ step: 'preparing', model: MODELS[0], attempt: 1 });
-    setFailure(null);
-    setMatch(null);
-    setView('think');
-    const apiKey = process.env.GEMINI_API_KEY ?? '';
-    if (!apiKey) {
-      setFailure({ kind: 'missing-key' });
-      return;
-    }
-    let audio: AudioInput;
-    try {
-      audio = await job.loader();
-    } catch (error) {
-      if (token === runToken.current) {
-        setFailure({ kind: 'read', message: errorMessage(error) });
+  const run = useCallback(
+    async (job: Pending, key: string) => {
+      const token = runToken.current + 1;
+      runToken.current = token;
+      setPending(job);
+      setSource(job.label);
+      setProgress({ step: 'preparing', model: MODELS[0], attempt: 1 });
+      setFailure(null);
+      setMatch(null);
+      setView('think');
+      if (!key) {
+        setFailure({ kind: 'missing-key' });
+        return;
       }
-      return;
-    }
-    if (token !== runToken.current) {
-      return;
-    }
-    try {
-      const result = await identifySong(audio, {
-        apiKey,
-        onProgress: event => {
-          if (token === runToken.current) {
-            setProgress(event);
-          }
-        },
-      });
+      let audio: AudioInput;
+      try {
+        audio = await job.loader();
+      } catch (error) {
+        if (token === runToken.current) {
+          setFailure({ kind: 'read', message: errorMessage(error) });
+        }
+        return;
+      }
       if (token !== runToken.current) {
         return;
       }
-      if (result.status === 'found') {
-        setMatch(result.match);
-        setView('result');
-      } else {
+      try {
+        const result = await identifySong(audio, {
+          apiKey: key,
+          onProgress: event => {
+            if (token === runToken.current) {
+              setProgress(event);
+            }
+          },
+        });
+        if (token !== runToken.current) {
+          return;
+        }
+        if (result.status === 'found') {
+          commitHistory(rememberFound(historyRef.current, result.match));
+          setMatch(result.match);
+          setView('result');
+        } else {
+          setFailure({
+            kind: 'not-found',
+            heardLyrics: result.heardLyrics,
+            errors: result.errors,
+          });
+        }
+      } catch (error) {
+        if (token !== runToken.current) {
+          return;
+        }
         setFailure({
-          kind: 'not-found',
-          heardLyrics: result.heardLyrics,
-          errors: result.errors,
+          kind: 'error',
+          failures:
+            error instanceof AllModelsFailedError
+              ? error.failures
+              : [{ model: MODELS[0], message: errorMessage(error) }],
         });
       }
-    } catch (error) {
-      if (token !== runToken.current) {
-        return;
-      }
-      setFailure({
-        kind: 'error',
-        failures:
-          error instanceof AllModelsFailedError
-            ? error.failures
-            : [{ model: MODELS[0], message: errorMessage(error) }],
-      });
-    }
-  }, []);
+    },
+    [commitHistory],
+  );
 
   const startListening = useCallback(async () => {
     const granted = await requestMicPermission();
@@ -192,6 +239,41 @@ export function Lyra() {
     } else {
       toast('Microphone access is needed to listen.');
     }
+  }, [toast]);
+
+  const saveKey = useCallback(
+    async (value: string) => {
+      const key = normalizeApiKey(value);
+      try {
+        await storeApiKey(key);
+      } catch {
+        toast('Could not save the key on this device.');
+        return;
+      }
+      setCustomKey(key);
+      setKeySheet(false);
+      toast('API key saved.');
+      if (view === 'think' && failure?.kind === 'missing-key' && pending) {
+        run(pending, key);
+      }
+    },
+    [failure, pending, run, toast, view],
+  );
+
+  const removeKey = useCallback(async () => {
+    try {
+      await clearApiKey();
+    } catch {
+      toast('Could not remove the key on this device.');
+      return;
+    }
+    setCustomKey('');
+    setKeySheet(false);
+    toast(
+      BUNDLED_KEY
+        ? 'Removed. Using the bundled key.'
+        : 'Removed. No API key set.',
+    );
   }, [toast]);
 
   const upload = useCallback(async () => {
@@ -208,23 +290,29 @@ export function Lyra() {
         );
         return;
       }
-      await run({
-        label: file.name,
-        loader: () => loadAudioInput(file.uri, file.name, file.mimeType),
-      });
+      await run(
+        {
+          label: file.name,
+          loader: () => loadAudioInput(file.uri, file.name, file.mimeType),
+        },
+        apiKey.key,
+      );
     } catch (error) {
       toast(errorMessage(error));
     }
-  }, [run, toast]);
+  }, [apiKey.key, run, toast]);
 
   const recordingDone = useCallback(
     (uri: string) => {
-      run({
-        label: 'Your recording',
-        loader: () => loadAudioInput(uri, 'recording.m4a', 'audio/mp4'),
-      });
+      run(
+        {
+          label: 'Your recording',
+          loader: () => loadAudioInput(uri, 'recording.m4a', 'audio/mp4'),
+        },
+        apiKey.key,
+      );
     },
-    [run],
+    [apiKey.key, run],
   );
 
   const toggleSave = useCallback(
@@ -245,6 +333,20 @@ export function Lyra() {
     [saved, toast],
   );
 
+  const pickAlternative = (alternative: SongLink) => {
+    if (!match) {
+      return;
+    }
+    const next = promoteAlternative(match, alternative);
+    const list = replaceFound(historyRef.current, match, next);
+    if (list !== historyRef.current) {
+      commitHistory(list);
+    }
+    setMatch(next);
+  };
+
+  const openHistory = () => setView('history');
+
   return (
     <View style={styles.root}>
       <StatusBar barStyle={theme.dark ? 'light-content' : 'dark-content'} />
@@ -254,13 +356,36 @@ export function Lyra() {
             theme={theme}
             mode={mode}
             saved={saved}
+            keySecure={apiKey.source !== 'none'}
             onModeChange={changeMode}
+            onKeyPress={() => setKeySheet(true)}
+            onOpenHistory={openHistory}
             onRecord={startListening}
             onUpload={upload}
             onOpenSaved={item => {
               setMatch(item);
               setView('result');
             }}
+          />
+        )}
+        {view === 'history' && (
+          <HistoryScreen
+            theme={theme}
+            mode={mode}
+            history={history}
+            keySecure={apiKey.source !== 'none'}
+            onModeChange={changeMode}
+            onKeyPress={() => setKeySheet(true)}
+            onBack={goHome}
+            onOpen={item => {
+              setMatch(item);
+              setView('result');
+            }}
+            onClear={() => {
+              commitHistory([]);
+              toast('History cleared.');
+            }}
+            onRecord={startListening}
           />
         )}
         {view === 'listen' && (
@@ -278,9 +403,10 @@ export function Lyra() {
             failure={failure}
             onRetry={() => {
               if (pending) {
-                run(pending);
+                run(pending, apiKey.key);
               }
             }}
+            onAddKey={() => setKeySheet(true)}
             onBack={goHome}
           />
         )}
@@ -290,16 +416,27 @@ export function Lyra() {
             mode={mode}
             match={match}
             saved={saved}
+            keySecure={apiKey.source !== 'none'}
             onModeChange={changeMode}
+            onKeyPress={() => setKeySheet(true)}
+            onOpenHistory={openHistory}
             onToggleSave={toggleSave}
-            onPickAlternative={alternative =>
-              setMatch(promoteAlternative(match, alternative))
-            }
+            onPickAlternative={pickAlternative}
             onAgain={goHome}
           />
         )}
       </View>
       <ToastViewport theme={theme} bottomInset={insets.bottom} />
+      <KeySheet
+        visible={keySheet}
+        theme={theme}
+        bottomInset={insets.bottom}
+        customKey={customKey}
+        source={apiKey.source}
+        onSave={saveKey}
+        onRemove={removeKey}
+        onClose={() => setKeySheet(false)}
+      />
     </View>
   );
 }
